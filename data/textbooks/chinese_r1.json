@@ -1,0 +1,41 @@
+{
+  "id": "chinese_r1",
+  "name": "人教版高中语文必修一",
+  "subject": "chinese",
+  "grade": "高一",
+  "publisher": "人民教育出版社",
+  "chapters": [
+    {
+      "chapter": "1",
+      "title": "现代诗歌",
+      "sections": [
+        {
+          "section": "1.1",
+          "title": "沁园春·长沙",
+          "knowledge_points": ["毛泽东诗词", "意象与意境", "豪放词"]
+        },
+        {
+          "section": "1.2",
+          "title": "雨巷",
+          "knowledge_points": ["戴望舒", "雨巷意象", "现代诗特点"]
+        }
+      ]
+    },
+    {
+      "chapter": "2",
+      "title": "现代散文",
+      "sections": [
+        {
+          "section": "2.1",
+          "title": "纪念刘和珍君",
+          "knowledge_points": ["鲁迅", "叙事与抒情", "纪念性散文"]
+        },
+        {
+          "section": "2.2",
+          "title": "记梁任公先生的一次演讲",
+          "knowledge_points": ["梁实秋", "人物描写", "演讲特点"]
+        }
+      ]
+    }
+  ]
+}

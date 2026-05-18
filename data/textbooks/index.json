@@ -1,0 +1,28 @@
+{
+  "textbooks": [
+    {
+      "id": "math_r1",
+      "name": "人教版高中数学必修一",
+      "subject": "math",
+      "grade": "高一",
+      "publisher": "人民教育出版社",
+      "file": "math_r1.json"
+    },
+    {
+      "id": "math_r2",
+      "name": "人教版高中数学必修二",
+      "subject": "math",
+      "grade": "高一",
+      "publisher": "人民教育出版社",
+      "file": "math_r2.json"
+    },
+    {
+      "id": "chinese_r1",
+      "name": "人教版高中语文必修一",
+      "subject": "chinese",
+      "grade": "高一",
+      "publisher": "人民教育出版社",
+      "file": "chinese_r1.json"
+    }
+  ]
+}

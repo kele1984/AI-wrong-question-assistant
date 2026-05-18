@@ -1,0 +1,52 @@
+AI错题归纳助手 - 快速启动指南
+================================
+
+问题说明：
+----------
+您遇到的是 Windows PowerShell 环境中 Node.js PATH 配置问题。
+npm 调用 vite 时，vite 内部启动的 node 子进程无法找到 node.exe。
+
+解决方案：
+----------
+✅ 方法一（推荐）：双击运行根目录的批处理文件
+
+   1. 启动开发服务器：请双击 "start-dev.bat"
+   2. 构建项目：请双击 "build.bat"
+
+✅ 方法二：如果您更喜欢手动操作，请打开 CMD 或 PowerShell：
+
+   1. 添加 Node.js 到 PATH：
+      set PATH=%PATH%;C:\Program Files\nodejs
+
+   2. 进入项目目录：
+      cd "C:\Users\wugen\Documents\trae solo\AI错题归纳助手"
+
+   3. 启动开发服务器：
+      npm run dev
+
+   4. 打开浏览器访问显示的地址（通常是 http://localhost:5173）
+
+✅ 方法三（VS Code 终端）：
+   1. 在 VS Code 中打开项目文件夹
+   2. 按 Ctrl+` 打开终端
+   3. 直接运行：npm run dev
+
+重要说明：
+----------
+- 项目已经配置了 DeepSeek API Key，可以直接使用 AI 分析功能
+- 所有数据会保存在浏览器本地存储中（localStorage）
+- 如需查看 API Key 配置，请访问设置页面
+
+文件说明：
+----------
+start-dev.bat  - 启动开发服务器（推荐）
+build.bat      - 构建生产版本
+src/           - 源代码目录
+dist/          - 构建输出目录（构建后生成）
+
+技术支持：
+----------
+如果遇到问题，请检查：
+1. Node.js 是否正确安装（运行 node --version 应显示版本号）
+2. 项目依赖是否安装（检查 node_modules 目录是否存在）
+3. 端口是否被占用（尝试访问不同的端口）
