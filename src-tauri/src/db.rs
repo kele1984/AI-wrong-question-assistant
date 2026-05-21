@@ -2,6 +2,7 @@ use chrono::Utc;
 use rusqlite::{params, Connection, Result};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
+use std::sync::Mutex;
 use tauri::State;
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -27,7 +28,7 @@ pub struct AppConfig {
 }
 
 pub struct AppState {
-    pub conn: Connection,
+    pub conn: Mutex<Connection>,
 }
 
 pub fn init_db() -> AppState {
@@ -40,7 +41,9 @@ pub fn init_db() -> AppState {
     // 初始化配置
     init_config(&conn).expect("Failed to initialize config");
 
-    AppState { conn }
+    AppState {
+        conn: Mutex::new(conn),
+    }
 }
 
 fn get_db_path() -> PathBuf {
@@ -147,9 +150,9 @@ pub fn add_wrong_question(
     question: &WrongQuestion,
 ) -> Result<i64, String> {
     let now = Utc::now().to_rfc3339();
+    let conn = state.conn.lock().map_err(|e| e.to_string())?;
 
-    state
-        .conn
+    conn
         .execute(
             r#"
             INSERT INTO wrong_questions (
@@ -169,12 +172,12 @@ pub fn add_wrong_question(
         )
         .map_err(|e| e.to_string())?;
 
-    Ok(state.conn.last_insert_rowid())
+    Ok(conn.last_insert_rowid())
 }
 
 pub fn get_wrong_questions(state: &State<AppState>) -> Result<Vec<WrongQuestion>, String> {
-    let mut stmt = state
-        .conn
+    let conn = state.conn.lock().map_err(|e| e.to_string())?;
+    let mut stmt = conn
         .prepare("SELECT id, uuid, user_id, subject, question_text, wrong_answer, created_at, updated_at FROM wrong_questions ORDER BY created_at DESC")
         .map_err(|e| e.to_string())?;
 
@@ -199,8 +202,8 @@ pub fn get_wrong_questions(state: &State<AppState>) -> Result<Vec<WrongQuestion>
 }
 
 pub fn get_config(state: &State<AppState>) -> Result<AppConfig, String> {
-    let mut stmt = state
-        .conn
+    let conn = state.conn.lock().map_err(|e| e.to_string())?;
+    let mut stmt = conn
         .prepare("SELECT id, user_id, api_key_deepseek, active_llm, created_at, updated_at FROM app_config LIMIT 1")
         .map_err(|e| e.to_string())?;
 
@@ -226,11 +229,11 @@ pub fn save_api_key(
     api_key: &str,
 ) -> Result<(), String> {
     let now = Utc::now().to_rfc3339();
+    let conn = state.conn.lock().map_err(|e| e.to_string())?;
 
     match provider {
         "deepseek" => {
-            state
-                .conn
+            conn
                 .execute(
                     "UPDATE app_config SET api_key_deepseek = ?1, updated_at = ?2 WHERE user_id = 'local'",
                     params![api_key, now],

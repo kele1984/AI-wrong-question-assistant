@@ -1,6 +1,9 @@
 node_modules/
 dist/
 .env
+server/config.local.json
+server/.tmp/
+server/.env
 *.local
 .DS_Store
 Thumbs.db
