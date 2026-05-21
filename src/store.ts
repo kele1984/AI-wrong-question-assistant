@@ -5,8 +5,6 @@ import { calculateNextReview } from './utils/ebbinghaus';
 
 interface AppState {
   questions: WrongQuestion[];
-  apiKey: string;
-  setApiKey: (key: string) => void;
   addQuestion: (question: WrongQuestion) => void;
   updateQuestion: (id: number | string, updates: Partial<WrongQuestion>) => void;
   deleteQuestion: (id: number | string) => void;
@@ -22,9 +20,6 @@ export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
       questions: [],
-      apiKey: import.meta.env.VITE_DEEPSEEK_API_KEY || '',
-
-      setApiKey: (key: string) => set({ apiKey: key }),
 
       addQuestion: (question) =>
         set((state) => ({
@@ -113,11 +108,10 @@ export const useAppStore = create<AppState>()(
       },
 
       exportData: () => {
-        const { questions, apiKey } = get();
+        const { questions } = get();
         const exportObj = {
           version: '1.0',
           exportedAt: new Date().toISOString(),
-          apiKey,
           questions: questions.map((q) => ({
             ...q,
             createdAt: q.createdAt?.toString(),
@@ -152,7 +146,6 @@ export const useAppStore = create<AppState>()(
           }));
           set((state) => ({
             questions: [...imported, ...state.questions],
-            apiKey: data.apiKey || state.apiKey,
           }));
           return true;
         } catch {

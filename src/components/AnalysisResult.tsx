@@ -1,29 +1,15 @@
 import React from 'react';
+import { AnalysisResult as AnalysisResultData } from '../services/aiAnalyzer';
 
 interface AnalysisResultProps {
-  result: {
-    error_type: string;
-    error_detail: string;
-    knowledge_points: string[];
-    difficulty: string;
-    solution_steps: Array<{
-      step: number;
-      content: string;
-      highlight: string;
-    }>;
-    tips: string;
-    textbook_id: string;
-    chapter_path: string;
-    chapter_title: string;
-    similar_questions: Array<{
-      question: string;
-      answer: string;
-      hint: string;
-    }>;
-  };
+  result: AnalysisResultData;
 }
 
 const AnalysisResult: React.FC<AnalysisResultProps> = ({ result }) => {
+  const knowledgePoints = result.knowledgePoints || [];
+  const solutionSteps = result.solutionSteps || [];
+  const similarQuestions = result.similarQuestions || [];
+
   return (
     <div style={{
       marginTop: '32px',
@@ -39,11 +25,39 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({ result }) => {
       {/* 错误类型 */}
       <div style={{ marginBottom: '16px' }}>
         <h4 style={{ color: '#e74c3c', marginBottom: '8px', fontSize: '14px' }}>
-          ❌ 错误类型：{result.error_type}
+          ❌ 错误类型：{result.errorType}
         </h4>
         <p style={{ fontSize: '14px', color: '#555', margin: 0 }}>
-          {result.error_detail}
+          {result.errorDetail}
         </p>
+      </div>
+
+      {/* 答案对比 */}
+      <div style={{
+        marginBottom: '16px',
+        background: result.isStudentAnswerCorrect ? '#e8f5e9' : '#fff5f5',
+        padding: '12px',
+        borderRadius: '8px',
+        border: `1px solid ${result.isStudentAnswerCorrect ? '#a5d6a7' : '#ffcdd2'}`
+      }}>
+        <h4 style={{
+          color: result.isStudentAnswerCorrect ? '#2e7d32' : '#c62828',
+          marginBottom: '8px',
+          fontSize: '14px'
+        }}>
+          {result.isStudentAnswerCorrect ? '✅ 答案正确' : '✅ 正确答案'}
+        </h4>
+        <p style={{ fontSize: '14px', color: '#374151', margin: '0 0 6px 0' }}>
+          学生答案：{result.studentAnswer || '未识别'}
+        </p>
+        <p style={{ fontSize: '14px', color: '#374151', margin: '0 0 6px 0', fontWeight: 600 }}>
+          正确答案：{result.correctAnswer || '未给出'}
+        </p>
+        {result.answerComparison && (
+          <p style={{ fontSize: '13px', color: '#555', margin: 0 }}>
+            {result.answerComparison}
+          </p>
+        )}
       </div>
 
       {/* 知识点 */}
@@ -52,7 +66,7 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({ result }) => {
           📚 知识点：
         </h4>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          {result.knowledge_points.map(kp => (
+          {knowledgePoints.map(kp => (
             <span
               key={kp}
               style={{
@@ -75,7 +89,7 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({ result }) => {
           📍 教材章节：
         </h4>
         <p style={{ fontSize: '13px', color: '#e65100', margin: 0 }}>
-          人教版高中数学必修一 / 第 {result.chapter_path} 节 / {result.chapter_title}
+          {result.textbookId} / {result.chapterPath} / {result.chapterTitle}
         </p>
       </div>
 
@@ -84,7 +98,7 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({ result }) => {
         <h4 style={{ color: '#27ae60', marginBottom: '12px', fontSize: '14px' }}>
           ✨ 解题步骤：
         </h4>
-        {result.solution_steps.map(step => (
+        {solutionSteps.map(step => (
           <div key={step.step} style={{ marginBottom: '8px', paddingLeft: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
               <span style={{
@@ -129,7 +143,7 @@ const AnalysisResult: React.FC<AnalysisResultProps> = ({ result }) => {
         <h4 style={{ color: '#8e44ad', marginBottom: '12px', fontSize: '14px' }}>
           📝 同类题推荐：
         </h4>
-        {result.similar_questions.map((q, idx) => (
+        {similarQuestions.map((q, idx) => (
           <div key={idx} style={{ marginBottom: '12px', background: '#f3e5f5', padding: '12px', borderRadius: '8px' }}>
             <div style={{ fontWeight: 500, color: '#4a148c', marginBottom: '4px', fontSize: '14px' }}>
               {q.question}

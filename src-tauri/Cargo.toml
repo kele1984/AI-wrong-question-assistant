@@ -11,13 +11,14 @@ edition = "2021"
 tauri-build = { version = "2.1.1", features = [] }
 
 [dependencies]
-tauri = { version = "2.1.1", features = [ "shell-open"] }
+tauri = { version = "2.1.1" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 tokio = { version = "1.0", features = ["full"] }
 rusqlite = { version = "0.33", features = ["chrono"] }
 chrono = { version = "0.4", features = ["serde"] }
 uuid = { version = "1.0", features = ["serde", "v4"] }
+dirs = "5.0"
 
 [features]
 default = ["custom-protocol"]

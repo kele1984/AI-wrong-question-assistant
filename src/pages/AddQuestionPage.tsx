@@ -1,12 +1,12 @@
 import { useState, useRef } from 'react';
 import { AddWrongQuestionInput, SUBJECTS } from '../types';
-import { analyzeQuestion, ocrImage, analyzeWithImage } from '../services/aiAnalyzer';
+import { analyzeQuestion, ocrImageDetailed, analyzeWithImage } from '../services/aiAnalyzer';
 import AnalysisResult from '../components/AnalysisResult';
 import { useAppStore } from '../store';
 import '../components/QuestionInput/QuestionInput.css';
 
 function AddQuestionPage() {
-  const { apiKey, addQuestion } = useAppStore();
+  const { addQuestion } = useAppStore();
 
   const [formData, setFormData] = useState<AddWrongQuestionInput>({
     subject: 'math',
@@ -17,6 +17,7 @@ function AddQuestionPage() {
 
   const [images, setImages] = useState<{ dataUrl: string; fileName: string }[]>([]);
   const [isOcrLoading, setIsOcrLoading] = useState(false);
+  const [ocrStatus, setOcrStatus] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisMode, setAnalysisMode] = useState<'text' | 'image'>('text');
   const [analysisResult, setAnalysisResult] = useState<any>(null);
@@ -44,23 +45,42 @@ function AddQuestionPage() {
     setImages((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleOcr = async () => {
-    if (images.length === 0) return;
-    if (!apiKey) {
-      alert('请先在设置页面配置 DeepSeek API Key');
-      return;
+  const runOcr = async () => {
+    if (images.length === 0) {
+      alert('请先上传题目图片');
+      return '';
     }
-
     setIsOcrLoading(true);
+    setOcrStatus('正在准备 OCR...');
     try {
-      const extractedText = await ocrImage(images[0].dataUrl, apiKey);
-      setFormData((prev) => ({ ...prev, questionText: extractedText }));
+      const ocrResult = await ocrImageDetailed(images[0].dataUrl, (status, progress) => {
+        const percent = Math.round(progress * 100);
+        setOcrStatus(percent > 0 ? `OCR 识别中 ${percent}%` : `OCR 识别中：${status}`);
+      });
+      const extractedText = ocrResult.text;
+      if (!extractedText) {
+        alert('没有识别到文字，请换一张更清晰的图片或手动输入题目文本');
+        return '';
+      }
+      setFormData((prev) => ({
+        ...prev,
+        questionText: extractedText,
+        wrongAnswer: prev.wrongAnswer || ocrResult.wrongAnswer || '',
+      }));
+      setOcrStatus('OCR 识别完成');
+      return extractedText;
     } catch (err) {
       console.error('OCR 识别失败:', err);
-      alert('OCR 识别失败，请检查图片是否清晰或 API Key 是否有效');
+      alert('OCR 识别失败，请检查图片是否清晰，或稍后重试');
+      setOcrStatus('OCR 识别失败');
+      return '';
     } finally {
       setIsOcrLoading(false);
     }
+  };
+
+  const handleOcr = async () => {
+    await runOcr();
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -71,25 +91,22 @@ function AddQuestionPage() {
 
     try {
       if (analysisMode === 'image' && images.length > 0) {
-        const result = await analyzeWithImage(
-          formData.subject,
-          images[0].dataUrl,
-          formData.wrongAnswer,
-          apiKey
-        );
+        const questionText = formData.questionText.trim() || await runOcr();
+        const result = questionText
+          ? await analyzeQuestion(formData.subject, questionText, formData.wrongAnswer)
+          : await analyzeWithImage(formData.subject, images[0].dataUrl, formData.wrongAnswer);
         setAnalysisResult(result);
       } else {
         const result = await analyzeQuestion(
           formData.subject,
           formData.questionText,
-          formData.wrongAnswer,
-          apiKey
+          formData.wrongAnswer
         );
         setAnalysisResult(result);
       }
     } catch (err) {
       console.error('分析失败:', err);
-      alert('分析失败，请检查网络或 API Key');
+      alert('分析失败，请检查网络或稍后重试');
     } finally {
       setIsAnalyzing(false);
     }
@@ -103,6 +120,7 @@ function AddQuestionPage() {
       questionText: formData.questionText,
       questionImages: images.map((img) => img.dataUrl),
       wrongAnswer: formData.wrongAnswer,
+      correctAnswer: analysisResult.correctAnswer,
       source: formData.source,
       errorType: analysisResult.errorType,
       errorDetail: analysisResult.errorDetail,
@@ -288,7 +306,7 @@ function AddQuestionPage() {
                     <button
                       type="button"
                       onClick={handleOcr}
-                      disabled={isOcrLoading || !apiKey}
+                      disabled={isOcrLoading}
                       style={{
                         flex: 1,
                         padding: '12px',
@@ -304,6 +322,11 @@ function AddQuestionPage() {
                       {isOcrLoading ? '🔍 识别中...' : '🔍 OCR 识别文字'}
                     </button>
                   </div>
+                  {ocrStatus && (
+                    <div style={{ color: '#6b7280', fontSize: '13px', marginBottom: '12px' }}>
+                      {ocrStatus}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -324,7 +347,7 @@ function AddQuestionPage() {
               }
               disabled={isAnalyzing}
               rows={6}
-              required
+              required={analysisMode === 'text'}
             />
           </div>
 

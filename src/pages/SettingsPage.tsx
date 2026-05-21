@@ -2,16 +2,9 @@ import { useState, useRef } from 'react';
 import { useAppStore } from '../store';
 
 function SettingsPage() {
-  const { apiKey, setApiKey, questions, exportData, importData } = useAppStore();
-  const [inputKey, setInputKey] = useState(apiKey);
-  const [showKey, setShowKey] = useState(false);
+  const { questions, exportData, importData } = useAppStore();
   const [importStatus, setImportStatus] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const handleSave = () => {
-    setApiKey(inputKey.trim());
-    alert('API Key 已保存！');
-  };
 
   const handleExport = () => {
     const data = exportData();
@@ -65,7 +58,6 @@ function SettingsPage() {
     <div className="page-container">
       <h2>设置</h2>
 
-      {/* API Key 设置 */}
       <div style={{
         background: 'white',
         borderRadius: '12px',
@@ -73,76 +65,11 @@ function SettingsPage() {
         boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
         maxWidth: '600px',
       }}>
-        <h3 style={{ marginTop: 0, marginBottom: '20px' }}>DeepSeek API Key</h3>
-        
-        <div style={{ marginBottom: '20px' }}>
-          <label style={{ display: 'block', marginBottom: '8px', color: '#374151', fontWeight: '500' }}>
-            API Key
-          </label>
-          <div style={{ display: 'flex', gap: '12px' }}>
-            <input
-              type={showKey ? 'text' : 'password'}
-              value={inputKey}
-              onChange={(e) => setInputKey(e.target.value)}
-              placeholder="请输入 DeepSeek API Key"
-              style={{
-                flex: 1,
-                padding: '12px 16px',
-                border: '1px solid #d1d5db',
-                borderRadius: '8px',
-                fontSize: '14px',
-              }}
-            />
-            <button
-              onClick={() => setShowKey(!showKey)}
-              style={{
-                padding: '12px 16px',
-                border: '1px solid #d1d5db',
-                background: 'white',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                fontSize: '16px',
-              }}
-              title={showKey ? '隐藏' : '显示'}
-            >
-              {showKey ? '🙈' : '👁️'}
-            </button>
-          </div>
-        </div>
-
-        <button
-          onClick={handleSave}
-          style={{
-            width: '100%',
-            padding: '14px',
-            background: '#3b82f6',
-            color: 'white',
-            border: 'none',
-            borderRadius: '8px',
-            fontSize: '16px',
-            fontWeight: '600',
-            cursor: 'pointer',
-          }}
-        >
-          保存设置
-        </button>
-
-        <div style={{
-          marginTop: '24px',
-          padding: '16px',
-          background: '#f9fafb',
-          borderRadius: '8px',
-          fontSize: '13px',
-          color: '#6b7280',
-        }}>
-          <h4 style={{ margin: '0 0 8px 0', color: '#374151' }}>获取 API Key</h4>
-          <p style={{ margin: '0 0 4px 0' }}>
-            1. 访问 <a href="https://platform.deepseek.com/" target="_blank" rel="noopener noreferrer" style={{ color: '#3b82f6' }}>DeepSeek 开放平台</a>
-          </p>
-          <p style={{ margin: '0 0 4px 0' }}>2. 注册/登录账号</p>
-          <p style={{ margin: '0 0 4px 0' }}>3. 在 API Keys 页面创建新的 Key</p>
-          <p style={{ margin: 0 }}>4. 复制并粘贴到上方输入框</p>
-        </div>
+        <h3 style={{ marginTop: 0, marginBottom: '12px' }}>AI 服务</h3>
+        <p style={{ margin: 0, fontSize: '13px', lineHeight: '1.7', color: '#6b7280' }}>
+          AI 分析和 OCR 服务由后台统一配置。用户登录后即可使用，不需要在客户端填写模型 API Key。
+          开发环境未配置后台地址时，会使用本地模拟分析和本地 OCR 作为降级能力。
+        </p>
       </div>
 
       {/* 数据管理 */}
